@@ -1,0 +1,7 @@
+city,area_tier,property_type,furnishing,bedrooms,bathrooms,area_sqft,floor,age_years,parking_spaces,has_lift,has_generator_backup,distance_to_centre_km,school_score,market_score
+Lahore,established,apartment,semi-furnished,3,2,1450,4,6,1,1,1,6.5,7.5,7.0
+Karachi,premium,apartment,furnished,2,2,1100,9,3,1,1,1,3.0,8.0,8.5
+Islamabad,premium,house,unfurnished,5,4,4200,0,8,2,0,1,4.5,9.0,7.5
+Faisalabad,developing,portion,unfurnished,2,1,900,1,12,0,0,0,9.0,5.5,6.0
+Multan,established,house,unfurnished,4,3,2800,0,15,1,0,0,7.5,6.5,6.0
+Rawalpindi,established,studio,furnished,0,1,520,6,4,0,1,1,5.0,6.0,7.0
