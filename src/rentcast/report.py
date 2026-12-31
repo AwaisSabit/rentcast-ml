@@ -18,6 +18,9 @@ def feature_effects(bundle: ModelBundle, top_n: int = 15) -> list[dict]:
     """Ranked feature effects: importances for trees, coefficients for Ridge."""
     if top_n < 1:
         raise ValueError("top_n must be at least 1")
+    stored = bundle.metadata.get("feature_effects")
+    if stored:
+        return list(stored)[:top_n]
     names = transformed_feature_names(bundle)
     estimator = bundle.pipeline.named_steps["model"]
     if hasattr(estimator, "feature_importances_"):

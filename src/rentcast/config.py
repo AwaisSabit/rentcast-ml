@@ -46,7 +46,8 @@ DERIVED_FEATURES = [
 
 NUMERIC_FEATURES = BASE_NUMERIC_FEATURES + DERIVED_FEATURES
 FEATURE_COLUMNS = CATEGORICAL_FEATURES + NUMERIC_FEATURES
-ALL_COLUMNS = FEATURE_COLUMNS + [TARGET]
+RAW_COLUMNS = CATEGORICAL_FEATURES + BASE_NUMERIC_FEATURES
+ALL_COLUMNS = RAW_COLUMNS + [TARGET]
 
 # Inclusive plausible ranges used by validation. They describe the synthetic
 # generator and ordinary rental listings, not hard physical limits.

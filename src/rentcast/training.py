@@ -11,9 +11,11 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 import pandas as pd
+from sklearn.inspection import permutation_importance
 from sklearn.model_selection import train_test_split
 
 from .config import DEFAULT_SEED, DEFAULT_TEST_SIZE, SYNTHETIC_LABEL, TARGET
+from .config import FEATURE_COLUMNS
 from .features import feature_matrix
 from .metrics import median_baseline_predictions, score_predictions
 from .models import build_all_models
@@ -38,6 +40,7 @@ class TrainingResult:
         default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
     held_out: pd.DataFrame | None = None
     held_out_predictions: list[float] | None = None
+    feature_effects: list[dict] = field(default_factory=list)
 
     @property
     def best_metrics(self) -> dict[str, float]:
@@ -59,6 +62,7 @@ class TrainingResult:
             "baseline_median_metrics": self.baseline_metrics,
             "all_model_metrics": self.metrics_by_model,
             "selection_rule": "lowest held-out MAE among candidate models; baseline excluded",
+            "feature_effects": self.feature_effects,
         }
 
 
@@ -96,6 +100,15 @@ def train_and_compare(frame: pd.DataFrame, test_size: float = DEFAULT_TEST_SIZE,
         predictions[name] = [float(value) for value in predicted]
 
     best_name = min(metrics, key=lambda name: metrics[name]["mae_pkr"])
+    # Permutation importance on the same held-out rows works for every
+    # estimator, including gradient boosting which exposes no importances.
+    permutation = permutation_importance(
+        fitted[best_name], x_test, y_test, n_repeats=5, random_state=seed)
+    effects = sorted(
+        ({"feature": name, "effect": round(float(value), 6),
+          "kind": "permutation_importance_r2_drop"}
+         for name, value in zip(FEATURE_COLUMNS, permutation.importances_mean)),
+        key=lambda row: abs(row["effect"]), reverse=True)
     return TrainingResult(
         model_name=best_name,
         pipeline=fitted[best_name],
@@ -109,4 +122,5 @@ def train_and_compare(frame: pd.DataFrame, test_size: float = DEFAULT_TEST_SIZE,
         data_label=data_label,
         held_out=test,
         held_out_predictions=predictions[best_name],
+        feature_effects=effects,
     )
