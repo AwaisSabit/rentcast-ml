@@ -114,3 +114,47 @@ def command_train(args: argparse.Namespace) -> int:
                    Path(args.plots_dir) / "residuals.svg")
         print(f"Wrote held-out plots to {args.plots_dir}/")
     return 0
+
+
+def command_predict(args: argparse.Namespace) -> int:
+    from .predict import predict_one
+    bundle = load_model(args.model)
+    prediction = predict_one(bundle, property_from_args(args))
+    print(json.dumps(prediction.as_dict(), indent=2))
+    return 0
+
+
+def command_batch(args: argparse.Namespace) -> int:
+    from .predict import predict_csv
+    bundle = load_model(args.model)
+    target = predict_csv(bundle, args.input, args.output)
+    print(f"Wrote predictions to {target}")
+    print(f"Model: {bundle.metadata.get('model_name', 'unknown')}; "
+          f"data label: {bundle.metadata.get('data_label', 'unknown')}")
+    return 0
+
+
+def command_validate(args: argparse.Namespace) -> int:
+    from .validation import validate_frame
+    frame = load_csv(args.data)
+    report = validate_frame(frame, require_target=not args.no_target)
+    print(report.summary())
+    for error in report.errors:
+        print(f"ERROR: {error}")
+    for warning in report.warnings:
+        print(f"WARNING: {warning}")
+    return 0 if report.is_valid else 1
+
+
+def command_report(args: argparse.Namespace) -> int:
+    from .report import build_report
+    bundle = load_model(args.model)
+    text = build_report(bundle, top_n=args.top)
+    if args.output:
+        target = Path(args.output)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        print(f"Wrote report to {target}")
+    else:
+        print(text)
+    return 0
