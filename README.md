@@ -64,6 +64,7 @@ python3 -m venv .venv
 # Other commands
 .venv/bin/rentcast generate --rows 4000 --output data/rents_synthetic.csv
 .venv/bin/rentcast validate --data data/rents_synthetic.csv
+.venv/bin/rentcast summary
 .venv/bin/rentcast report --output outputs/model_report.md
 ```
 
@@ -105,7 +106,8 @@ src/rentcast/
   predict.py      single and batch prediction with MAE band
   report.py       Markdown model report
   plots.py        dependency-free SVG plots
-  cli.py          generate / train / predict / batch / validate / report
+  cli.py          generate / train / predict / batch / validate / summary / report
+  summary.py      dataset medians by city, area tier, and property type
 tests/            pytest suite covering every module
 examples/         sample property JSON and batch CSV
 docs/             data dictionary and model card

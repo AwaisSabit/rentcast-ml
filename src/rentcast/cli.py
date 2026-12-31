@@ -160,6 +160,18 @@ def command_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_summary(args: argparse.Namespace) -> int:
+    from .summary import format_summary, summarize_frame
+    if args.data:
+        frame = load_csv(args.data)
+        label = f"user-supplied CSV: {args.data}"
+    else:
+        frame = generate_synthetic(rows=args.rows, seed=args.seed)
+        label = SYNTHETIC_LABEL
+    print(format_summary(summarize_frame(frame), label))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rentcast",
@@ -199,6 +211,13 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--no-target", action="store_true",
                           help="do not require the monthly_rent_pkr column")
     validate.set_defaults(func=command_validate)
+
+    summary = sub.add_parser("summary", help="summarise a dataset by city, tier and type")
+    summary.add_argument("--data", default=None,
+                         help="dataset CSV; omit to summarise seeded synthetic data")
+    summary.add_argument("--rows", type=int, default=DEFAULT_ROWS)
+    summary.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    summary.set_defaults(func=command_summary)
 
     report = sub.add_parser("report", help="print or save the Markdown model report")
     report.add_argument("--model", default=DEFAULT_MODEL_PATH)
