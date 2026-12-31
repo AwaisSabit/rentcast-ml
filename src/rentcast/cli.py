@@ -158,3 +158,65 @@ def command_report(args: argparse.Namespace) -> int:
     else:
         print(text)
     return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="rentcast",
+        description="Generic monthly rent estimator (synthetic-data demo pipeline).")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    gen = sub.add_parser("generate", help="write a labelled synthetic dataset CSV")
+    gen.add_argument("--rows", type=int, default=DEFAULT_ROWS)
+    gen.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    gen.add_argument("--output", default=DEFAULT_DATA_PATH)
+    gen.set_defaults(func=command_generate)
+
+    train = sub.add_parser("train", help="compare models on held-out rows and save the best")
+    train.add_argument("--data", default=None,
+                       help="training CSV; omit to use seeded synthetic data")
+    train.add_argument("--rows", type=int, default=DEFAULT_ROWS)
+    train.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    train.add_argument("--test-size", type=float, default=DEFAULT_TEST_SIZE)
+    train.add_argument("--model", default=DEFAULT_MODEL_PATH)
+    train.add_argument("--plots-dir", default=None,
+                       help="also write held-out SVG plots into this folder")
+    train.set_defaults(func=command_train)
+
+    predict = sub.add_parser("predict", help="estimate rent for one property")
+    predict.add_argument("--model", default=DEFAULT_MODEL_PATH)
+    _add_property_arguments(predict)
+    predict.set_defaults(func=command_predict)
+
+    batch = sub.add_parser("batch", help="estimate rent for every row of a CSV")
+    batch.add_argument("--model", default=DEFAULT_MODEL_PATH)
+    batch.add_argument("--input", required=True)
+    batch.add_argument("--output", required=True)
+    batch.set_defaults(func=command_batch)
+
+    validate = sub.add_parser("validate", help="check a CSV against the rent schema")
+    validate.add_argument("--data", required=True)
+    validate.add_argument("--no-target", action="store_true",
+                          help="do not require the monthly_rent_pkr column")
+    validate.set_defaults(func=command_validate)
+
+    report = sub.add_parser("report", help="print or save the Markdown model report")
+    report.add_argument("--model", default=DEFAULT_MODEL_PATH)
+    report.add_argument("--output", default=None)
+    report.add_argument("--top", type=int, default=15)
+    report.set_defaults(func=command_report)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return int(args.func(args))
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
